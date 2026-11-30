@@ -45,13 +45,13 @@ jobs:
         run: rm -f results.jsonl
 
       - name: V1 edge — 3 matn, f1 + m1
-        run: ./v1env/bin/python synth.py --version 1 --model edge --texts a,b,c,d,e
+        run: ./v1env/bin/python synth.py --version 1 --model edge --texts a,b,c,d,e,f
 
       - name: V1 large — faqat matn a
         run: ./v1env/bin/python synth.py --version 1 --model large --texts a
 
       - name: V2 edge — 3 matn, f1 + m1
-        run: ./v2env/bin/python synth.py --version 2 --model edge --texts a,b,c,d,e
+        run: ./v2env/bin/python synth.py --version 2 --model edge --texts a,b,c,d,e,f
 
       - name: V2 large — faqat matn a
         run: ./v2env/bin/python synth.py --version 2 --model large --texts a

@@ -21,6 +21,7 @@ TEXTS = {
     "c": "Men dasturchiman va CRM tizimi ustida ishlayapman.",
     "d": "Salom Davronbek men ishga tayyorman",
     "e": "Men Minimax sizning ovozli yordamchiggiz",
+    "f": "Men Minimaks sizning ovozli yordamchiggiz",
 }
 VOICES = ("f1", "m1")
 
