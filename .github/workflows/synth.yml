@@ -53,6 +53,9 @@ jobs:
       - name: V2 large — faqat matn a
         run: ./v2env/bin/python synth.py --version 2 --model large --texts a
 
+      - name: ffmpeg (montaj uchun)
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+
       - name: A/B montaj (bitta fayl)
         run: |
           python - <<'PY'
