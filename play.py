@@ -66,15 +66,23 @@ def play_file(path):
             os.startfile(path)  # noqa: S606 - Windows'da standart pleyer
             time.sleep(2.0)
     else:
-        # Windows bo'lmasa ham skript yiqilmasin
+        # Windows bo'lmasa ham skript yiqilmasin (Termux/Android, Linux)
+        from shutil import which
+        import wave
+
+        if which("termux-media-player"):
+            with wave.open(path, "rb") as w:
+                seconds = w.getnframes() / float(w.getframerate())
+            os.system(f'termux-media-player play "{path}" >/dev/null 2>&1')
+            time.sleep(seconds + 0.4)  # MediaPlayer fon rejimida ijro etadi
+            return
         for cmd in (["ffplay", "-nodisp", "-autoexit", "-loglevel", "quiet", path],
                     ["aplay", "-q", path],
                     ["play", "-q", path]):
-            from shutil import which
             if which(cmd[0]):
                 os.system(" ".join(f'"{c}"' if " " in c else c for c in cmd))
                 return
-        print("  (ijro etuvchi topilmadi: ffplay/aplay/play)")
+        print("  (ijro etuvchi topilmadi: ffplay/aplay/play/termux-media-player)")
 
 
 def main():
