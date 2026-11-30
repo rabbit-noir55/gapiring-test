@@ -1,0 +1,93 @@
+name: gapiring-v1-v2
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["synth.py", ".github/workflows/synth.yml"]
+
+jobs:
+  synth:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Cache pip + Hugging Face models
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/pip
+            ~/.cache/huggingface
+          key: hf-${{ runner.os }}-${{ hashFiles('synth.py') }}
+
+      - name: V1 muhiti (gapiring<0.2)
+        run: |
+          python -m venv v1env
+          ./v1env/bin/pip install -q --upgrade pip
+          ./v1env/bin/pip install "gapiring<0.2"
+          ./v1env/bin/pip show gapiring
+          ./v1env/bin/gapiring --help
+
+      - name: V2 muhiti (gapiring oxirgi)
+        run: |
+          python -m venv v2env
+          ./v2env/bin/pip install -q --upgrade pip
+          ./v2env/bin/pip install gapiring
+          ./v2env/bin/pip show gapiring
+          ./v2env/bin/gapiring --help
+
+      - name: V1 edge — 3 matn, f1 + m1
+        run: ./v1env/bin/python synth.py --version 1 --model edge
+
+      - name: V1 large — faqat matn a
+        run: ./v1env/bin/python synth.py --version 1 --model large --texts a
+
+      - name: V2 edge — 3 matn, f1 + m1
+        run: ./v2env/bin/python synth.py --version 2 --model edge
+
+      - name: V2 large — faqat matn a
+        run: ./v2env/bin/python synth.py --version 2 --model large --texts a
+
+      - name: A/B montaj (bitta fayl)
+        run: |
+          python - <<'PY'
+          import json, subprocess, tempfile
+          rows = [json.loads(l) for l in open("results.jsonl", encoding="utf-8")]
+          order = {"a": 0, "b": 1, "c": 2}
+          rows.sort(key=lambda r: (order[r["text_key"]], r["voice"], r["model"], r["version"]))
+          silence = tempfile.mktemp(suffix=".wav")
+          subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi",
+                          "-i", "anullsrc=r=24000:cl=mono", "-t", "1", silence], check=True)
+          with open("concat.txt", "w") as f:
+              for r in rows:
+                  f.write(f"file 'outputs/{r['file']}'\n")
+                  f.write(f"file '{silence}'\n")
+          subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat",
+                          "-safe", "0", "-i", "concat.txt", "-c:a", "libmp3lame",
+                          "-b:a", "128k", "outputs/ab_all.mp3"], check=True)
+          PY
+
+      - name: Jadval
+        run: |
+          python - <<'PY'
+          import json
+          rows = [json.loads(l) for l in open("results.jsonl", encoding="utf-8")]
+          print(f"{'ver':<4}{'model':<7}{'voice':<6}{'matn':<6}{'sintez s':>9}{'hajm KB':>9}")
+          for r in rows:
+              print(f"v{r['version']:<3}{r['model']:<7}{r['voice']:<6}{r['text_key']:<6}"
+                    f"{r['synth_seconds']:>9.2f}{r['bytes']/1024:>9.0f}")
+          PY
+          cat results.jsonl
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gapiring-outputs
+          path: |
+            outputs/
+            results.jsonl
+          retention-days: 30
