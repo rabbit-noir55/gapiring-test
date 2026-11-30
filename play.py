@@ -32,11 +32,14 @@ TEXT_NAMES = {
     "f": "Men Minimaks sizning ovozli yordamchiggiz",
     "g": "Men minimak sizning ovozli yordamchigiz",
     "h": "Men Minimaks sizning ovozli yordamchingiz",
+    "i": "Men Minimaks, sizning ovozli yordamchingiz.",
+    "j": "Men Minimaks. Sizning ovozli yordamchingiz.",
+    "k": "Men Minimaks [pause] sizning ovozli yordamchingiz.",
 }
 
 # v1_f1_a.wav / v2_f1_a_large.wav
 PATTERN = re.compile(r"^v(?P<ver>[12])_(?P<voice>f1|m1)_(?P<text>[a-z])"
-                     r"(?:_(?P<model>edge|large))?\.wav$", re.IGNORECASE)
+                     r"(?:_(?P<model>edge|large))?(?:_(?P<tag>slow|fast))?\.wav$", re.IGNORECASE)
 
 
 def collect():
@@ -54,9 +57,10 @@ def collect():
             "voice": m.group("voice").lower(),
             "text": m.group("text").lower(),
             "model": (m.group("model") or "edge").lower(),
+            "tag": (m.group("tag") or "").lower(),
         })
     # A/B: matn -> ovoz -> model -> versiya (1 keyin 2)
-    items.sort(key=lambda x: (x["text"], x["voice"], x["model"], x["ver"]))
+    items.sort(key=lambda x: (x["text"], x["voice"], x["model"], x["tag"], x["ver"]))
     return items
 
 
@@ -111,6 +115,8 @@ def main():
         label = f"V{it['ver']} {it['voice']} matn {it['text']}"
         if it["model"] != "edge":
             label += f" ({it['model']})"
+        if it["tag"]:
+            label += f" [{it['tag']}]"
         print(f"[{i + 1}/{len(items)}] {label}  ->  {it['name']}", flush=True)
         play_file(it["file"])
         if pause and i < len(items) - 1:

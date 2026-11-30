@@ -24,6 +24,9 @@ TEXTS = {
     "f": "Men Minimaks sizning ovozli yordamchiggiz",
     "g": "Men minimak sizning ovozli yordamchigiz",
     "h": "Men Minimaks sizning ovozli yordamchingiz",
+    "i": "Men Minimaks, sizning ovozli yordamchingiz.",
+    "j": "Men Minimaks. Sizning ovozli yordamchingiz.",
+    "k": "Men Minimaks [pause] sizning ovozli yordamchingiz.",
 }
 VOICES = ("f1", "m1")
 
@@ -44,6 +47,8 @@ def main():
     ap.add_argument("--results", default="results.jsonl")
     ap.add_argument("--threads", type=int, default=2)
     ap.add_argument("--no-warmup", action="store_true")
+    ap.add_argument("--pace", choices=("slow", "fast"))
+    ap.add_argument("--tag", default="", help="fayl nomiga qo'shimcha, masalan _slow")
     args = ap.parse_args()
 
     # MUHIM: gapiring'ni onnxruntime'dan oldin import qilish tavsiya etiladi
@@ -90,10 +95,11 @@ def main():
             text = TEXTS[key]
             for voice in voices:
                 suffix = "" if args.model == "edge" else f"_{args.model}"
-                name = f"v{args.version}_{voice}_{key}{suffix}.wav"
+                name = f"v{args.version}_{voice}_{key}{suffix}{args.tag}.wav"
                 path = outdir / name
                 started = time.perf_counter()
-                speech_s = tts.save(str(path), text, voice=voice)
+                marks = {"pace": args.pace} if args.pace and args.version == "2" else {}
+                speech_s = tts.save(str(path), text, voice=voice, **marks)
                 wall_s = time.perf_counter() - started
                 rate, dur_s = wav_info(path)
                 row = {
