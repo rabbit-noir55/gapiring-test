@@ -22,6 +22,8 @@ TEXTS = {
     "d": "Salom Davronbek men ishga tayyorman",
     "e": "Men Minimax sizning ovozli yordamchiggiz",
     "f": "Men Minimaks sizning ovozli yordamchiggiz",
+    "g": "Men minimak sizning ovozli yordamchigiz",
+    "h": "Men Minimaks sizning ovozli yordamchingiz",
 }
 VOICES = ("f1", "m1")
 

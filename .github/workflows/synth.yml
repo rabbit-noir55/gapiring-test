@@ -50,8 +50,19 @@ jobs:
       - name: V1 large — faqat matn a
         run: ./v1env/bin/python synth.py --version 1 --model large --texts a
 
+      - name: said() tekshiruvi
+        run: |
+          ./v2env/bin/python - <<'PY'
+          from gapiring import Gapiring
+          t = Gapiring("edge")
+          for s in ["Men minimak sizning ovozli yordamchigiz",
+                    "Men Minimaks sizning ovozli yordamchingiz",
+                    "yordamchigiz", "yordamchingiz"]:
+              print(repr(s), "->", repr(t.said(s)))
+          PY
+
       - name: V2 edge — 3 matn, f1 + m1
-        run: ./v2env/bin/python synth.py --version 2 --model edge --texts a,b,c,d,e,f
+        run: ./v2env/bin/python synth.py --version 2 --model edge --texts a,b,c,d,e,f,g,h
 
       - name: V2 large — faqat matn a
         run: ./v2env/bin/python synth.py --version 2 --model large --texts a

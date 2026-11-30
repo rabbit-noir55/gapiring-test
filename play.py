@@ -30,6 +30,8 @@ TEXT_NAMES = {
     "d": "Salom Davronbek men ishga tayyorman",
     "e": "Men Minimax sizning ovozli yordamchiggiz",
     "f": "Men Minimaks sizning ovozli yordamchiggiz",
+    "g": "Men minimak sizning ovozli yordamchigiz",
+    "h": "Men Minimaks sizning ovozli yordamchingiz",
 }
 
 # v1_f1_a.wav / v2_f1_a_large.wav
