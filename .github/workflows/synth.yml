@@ -41,6 +41,9 @@ jobs:
           ./v2env/bin/pip show gapiring
           ./v2env/bin/gapiring --help
 
+      - name: Natijalarni tozalash
+        run: rm -f results.jsonl
+
       - name: V1 edge — 3 matn, f1 + m1
         run: ./v1env/bin/python synth.py --version 1 --model edge --texts a,b,c,d,e
 
